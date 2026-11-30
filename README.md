@@ -1,4 +1,4 @@
-# QuantLab — Quantitative Finance Research Terminal
+# QuantLab - Quantitative Finance Research Terminal
 
 [![QuantLab CI](https://github.com/pgminhkhanh2002-stack/quantlab.minh/actions/workflows/tests.yml/badge.svg)](https://github.com/pgminhkhanh2002-stack/quantlab.minh/actions/workflows/tests.yml)
 
