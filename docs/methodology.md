@@ -1,13 +1,13 @@
 # Mathematical methodology
 
 ## European call valuation
-Black–Scholes assumes constant risk-free rate, constant volatility and no dividends. Its closed-form European call price is a benchmark for numerical approaches.
+Black-Scholes assumes constant risk-free rate, constant volatility and no dividends. Its closed-form European call price is a benchmark for numerical approaches.
 
 ### Monte Carlo
 Generate lognormal terminal prices under risk-neutral drift r, discount European option payoffs and report sampling standard error. With independent paths, Monte Carlo estimation error is proportional to 1/sqrt(n) asymptotically.
 
 ### Finite difference
-Implicit backward Euler discretisation on a truncated spot-price domain solves the Black–Scholes equation. The far-field call boundary is approximated by S_max - K exp(-r tau). This has discretisation error depending on the spot and time grids.
+Implicit backward Euler discretisation on a truncated spot-price domain solves the Black-Scholes equation. The far-field call boundary is approximated by S_max - K exp(-r tau). This has discretisation error depending on the spot and time grids.
 
 ## Market risk
 GBM scenario losses are based on an explicitly assumed physical drift. Empirical VaR is the selected loss quantile; expected shortfall averages the upper loss tail with fractional mass adjustment. It is not a calibrated real-world risk forecast.

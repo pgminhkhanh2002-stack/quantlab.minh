@@ -27,12 +27,12 @@ if source=='Yahoo Finance history':
 if source=='Upload returns CSV':
     if upload is None:
         st.info('Upload a CSV with 200+ daily rows and at least two numerical asset-return columns.'); st.stop()
-if upload:
+if upload is not None:
     try:
         returns=pd.read_csv(upload).select_dtypes(include='number').dropna()
-        if len(returns)<200 or returns.shape[1]<2 or not np.isfinite(returns).all().all() or (returns<=-1).any().any(): raise ValueError('Provide ≥200 rows, ≥2 numeric return columns, finite returns > -1')
+        if len(returns)<200 or returns.shape[1]<2 or returns.shape[1]>8 or not np.isfinite(returns).all().all() or (returns<=-1).any().any(): raise ValueError('Provide ≥200 rows, ≥2 numeric return columns, finite returns > -1')
     except Exception as exc: st.error(str(exc)); st.stop()
-st.info({'Synthetic':'Data: seeded synthetic returns — not market observations.', 'Yahoo Finance history':'Data: Yahoo Finance adjusted historical daily close returns — not a real-time feed.', 'Upload returns CSV':'Data: user-uploaded historical returns.'}[source])
+st.info({'Synthetic':'Data: seeded synthetic returns  -  not market observations.', 'Yahoo Finance history':'Data: Yahoo Finance adjusted historical daily close returns  -  not a real-time feed.', 'Upload returns CSV':'Data: user uploaded historical returns.'}[source])
 a,b,c,d,e=st.tabs(['Derivatives','Market risk','Portfolio','ML research','Methodology'])
 with a:
     call,put=black_scholes(s,k,t,r,sigma); mc,se=monte_carlo(s,k,t,r,sigma,seed=seed); fd=finite_difference(s,k,t,r,sigma)
@@ -48,10 +48,10 @@ with b:
 with c:
     try:
         w,(ret,vol,sharpe),means,cov=portfolio(returns,r); x,y,z=st.columns(3); x.metric('Annual return',f'{ret:.2%}'); y.metric('Annual volatility',f'{vol:.2%}'); z.metric('Sharpe ratio',f'{sharpe:.2f}')
-        st.bar_chart(pd.Series(w,index=returns.columns,name='Weight')); st.line_chart((1+returns).cumprod()); st.caption('In-sample long-only maximum Sharpe allocation; not an investment recommendation.')
+        st.bar_chart(pd.Series(w,index=returns.columns,name='Weight')); st.line_chart((1+returns).cumprod()); st.caption('In sample long only maximum Sharpe allocation; not an investment recommendation.')
         weights=np.random.default_rng(seed).dirichlet(np.ones(len(w)),2000); cloud=pd.DataFrame({'Volatility':np.sqrt(np.einsum('ij,jk,ik->i',weights,cov,weights)),'Return':weights@means}); st.scatter_chart(cloud,x='Volatility',y='Return'); st.caption('Random feasible portfolios (not the exact efficient frontier).')
     except Exception as exc: st.warning(str(exc))
 with d:
-    asset=st.selectbox('Asset',returns.columns); out,scores=forecast(returns[asset]); st.line_chart(out); st.dataframe(scores); st.caption('Chronological holdout with 21-day purge; target is next 21 trading days realized volatility. No claim of predictive superiority.'); st.download_button('Export holdout predictions',out.to_csv(),'predictions.csv')
+    asset=st.selectbox('Asset',returns.columns); out,scores=forecast(returns[asset]); st.line_chart(out); st.dataframe(scores); st.caption('Chronological holdout with 21 day purge; target is next 21 trading days realized volatility. No claim of predictive superiority.'); st.download_button('Export holdout predictions',out.to_csv(),'predictions.csv')
 with e:
     st.markdown('### Research assumptions\nEuropean options without dividends; constant rates and volatility. Risk uses physical drift, pricing uses risk-neutral drift. Portfolio moments are annualised using 252 trading days. ML uses only past rolling volatility features. Synthetic experiments do not establish real-world performance.')
