@@ -1,22 +1,64 @@
-# Mathematical methodology
+# QuantLab research methodology
 
-## European call valuation
-Black-Scholes assumes constant risk-free rate, constant volatility and no dividends. Its closed-form European call price is a benchmark for numerical approaches.
+## Scope and purpose
+QuantLab provides transparent educational numerical experiments. The data source
+is identified explicitly, and the calculations below describe the units used.
 
-### Monte Carlo
-Generate lognormal terminal prices under risk-neutral drift r, discount European option payoffs and report sampling standard error. With independent paths, Monte Carlo estimation error is proportional to 1/sqrt(n) asymptotically.
+## Analytical derivatives and simulation
+A European call without dividends has analytical value
 
-### Finite difference
-Implicit backward Euler discretisation on a truncated spot-price domain solves the Black-Scholes equation. The far-field call boundary is approximated by S_max - K exp(-r tau). This has discretisation error depending on the spot and time grids.
+`C = S Phi(d1) - K exp(-r T) Phi(d2)`, where
+
+`d1 = [ln(S/K) + (r + 0.5 sigma^2)T] / (sigma sqrt(T))`,
+`d2 = d1 - sigma sqrt(T)`.
+
+The risk neutral GBM is `dS = r S dt + sigma S dW`.
+The terminal price is simulated exactly using independent Gaussian shocks.
+The call estimator averages discounted terminal payoffs and reports a normal
+approximation sampling interval. Its Monte Carlo sampling error scales as
+`1/sqrt(number of paths)` asymptotically.
+
+The finite difference solver discretises the Black Scholes PDE with implicit
+Euler on a truncated price interval, with an asymptotic upper call boundary.
+Its approximation depends on spot and time grid resolution.
 
 ## Market risk
-GBM scenario losses are based on an explicitly assumed physical drift. Empirical VaR is the selected loss quantile; expected shortfall averages the upper loss tail with fractional mass adjustment. It is not a calibrated real-world risk forecast.
+Daily historical losses are negative daily simple returns.
+Empirical VaR is a sample quantile, and expected shortfall is the weighted
+average of the largest `1 - confidence` fraction of losses, including the
+fractional order statistic at the tail boundary.
 
-## Portfolio
-Daily simple returns are annualised with 252 trading days. The constrained optimiser maximises in-sample Sharpe ratio, long-only with weights summing to 1. Random portfolios illustrate the feasible region, not an exact efficient frontier.
+For daily Gaussian returns with sample mean m and sample standard deviation s,
+one day loss VaR is `-m + s Phi^{-1}(confidence)`.
+The Gaussian ES is `-m + s phi(z)/(1-confidence)`.
+Both statistics are losses relative to current portfolio value.
 
-## Machine learning
-Predict the following 21 trading-day realised volatility from trailing 5, 10, 21 and 63-day volatilities. Use chronological train/test split with a 21-observation purge; compare random forest against 21-day rolling-volatility baseline on MAE and RMSE. The example is educational and should not be used to predict actual trading outcomes without careful further validation.
+Historical VaR backtesting uses the preceding 252 returns to forecast the next
+one day loss quantile. Kupiec's likelihood ratio test considers unconditional
+exception frequency under a Bernoulli model. Its p value is not proof that
+exceptions are independent or that the model is suitable for capital regulation.
 
-## Historical data
-Yahoo Finance historical auto-adjusted close prices are optional. Data are downloaded per ticker, joined on common trading dates and transformed to simple daily returns. These prices are not an authenticated real-time feed.
+## Portfolio allocation
+The maximum Sharpe portfolio uses annualised arithmetic mean returns,
+sample covariance, 252 trading days, long only weights and full investment.
+The optimisation is in sample and is sensitive to estimation error.
+
+The walk forward minimum variance portfolio is fitted on trailing observations.
+Weights are rebalanced at the start of each future block, with linear costs
+equal to turnover times the selected basis points. Allocations drift with
+returns between scheduled rebalances. The equal weight benchmark is shown
+gross of costs, so the comparison is not cost equivalent.
+
+## Volatility ML
+The target is the realised standard deviation of the subsequent 21 returns,
+annualised. Features include past 5, 10, 21 and 63 day volatilities.
+The experiment uses a chronological 80 percent split with a 21 day purge,
+and compares a fixed configuration random forest against a trailing 21 day
+volatility baseline. Overlapping targets and nonstationarity limit inference.
+
+## Data quality, limitations and reproducibility
+The default data generator is intentionally synthetic and regime varying.
+Historical Yahoo Finance prices are adjusted and not real time. Uploaded CSV
+must contain decimal daily returns. No missing value imputation is performed.
+Calendar handling, index composition and corporate actions are dependencies
+of the upstream data source. No claim of predictive profitability is made.
